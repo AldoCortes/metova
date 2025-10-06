@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  ms-products:
+    build:
+      context: ./ms-products
+      dockerfile: Dockerfile
+    container_name: vende-ms-products
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    networks:
+      - vende-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  products-front:
+    build:
+      context: ./products-front
+      dockerfile: Dockerfile
+    container_name: vende-products-front
+    ports:
+      - "80:80"
+    depends_on:
+      - ms-products
+    networks:
+      - vende-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  vende-network:
+    driver: bridge
